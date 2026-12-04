@@ -1,72 +1,54 @@
 
-# 🎮 WORD BUILDER – G0377
+# WORD BUILDER – G0377 🎮
 
-### A 2D Educational Word Building Game
+## 📌 Project Description
+WORD BUILDER is a simple 2D word-building game developed using HTML, CSS, and JavaScript.
 
-## 📌 About the Project
+The main objective of this game is to collect falling letters and form the correct words within the given time limit.
 
-WORD BUILDER is a 2D educational game developed using HTML, CSS, and JavaScript.
+## 🎯 Game Objectives
+- Collect the correct falling letters.
+- Build meaningful three-letter words.
+- Complete all words before the timer ends.
+- Score points for every correct letter.
+- Complete both levels to win the game.
 
-The main objective of this game is to collect falling letters and arrange them to form meaningful words. Players can improve their spelling, vocabulary, and thinking skills through three challenging levels.
+## 🕹️ Game Levels
 
-## 🎯 Game Levels
+### Level 1
+- Target Words: CAT, DOG, SUN
+- Total Words: 3
+- Time Limit: 45 Seconds
+- Difficulty: Easy
 
-| Level | Difficulty | Target Word |
-|---|---|---|
-| Level 1 | Easy | FIRE |
-| Level 2 | Medium | TREE |
-| Level 3 | Hard | STAR |
+### Level 2
+- Target Words: BAT, PEN, FOX, CAR, HEN, BOX
+- Total Words: 6
+- Time Limit: 60 Seconds
+- Difficulty: Medium
 
 ## ✨ Features
-
-- 2D interactive gameplay
-- Player movement using keyboard controls
-- Falling letter generation
-- Letter collection system
-- Normal and bonus letters
-- Score calculation
-- Countdown timer
-- Hint system
-- Three difficulty levels
-- Word validation
-- Win and Game Over screens
-- Final score summary
-- Play Again option
+- Two levels of gameplay.
+- Falling alphabet letters.
+- Keyboard-based player movement.
+- Word formation system.
+- Score calculation.
+- Countdown timer.
+- Level completion messages.
+- Game Over and Restart options.
+- Simple and user-friendly interface.
 
 ## 🛠️ Technologies Used
-
 - HTML5
 - CSS3
 - JavaScript
-- HTML5 Canvas
-- Visual Studio Code
-- Git and GitHub
+- HTML Canvas
 
 ## 🎮 Controls
-
-| Key | Action |
-|---|---|
-| Arrow Up | Move Up |
-| Arrow Down | Move Down |
-| Arrow Left | Move Left |
-| Arrow Right | Move Right |
-| H | Get Hint |
-| Enter | Validate Word |
-| Backspace | Remove Last Letter |
-
-## 🏆 Scoring System
-
-- Normal Letter: 10 Points
-- Bonus Letter: 20 Points
-- Correct Word: 50 Bonus Points
-
-## 🚀 How to Run the Game
-
-1. Download or clone this repository.
-2. Open the project folder in Visual Studio Code.
-3. Open `index.html` in a browser.
-4. Click Start Game.
-5. Collect letters and complete all three levels.
+- Left Arrow: Move Left
+- Right Arrow: Move Right
+- A Key: Move Left
+- D Key: Move Right
 
 ## 📂 Project Structure
 
@@ -75,26 +57,20 @@ WORD-BUILDER-GAME/
 ├── index.html
 ├── style.css
 ├── script.js
-├── README.md
-│
-└── assets/
-    ├── images/
-    └── sounds/
+└── README.md
 
-## 🎓 Project Information
+## 🚀 How to Run the Game
+1. Download or clone this repository.
+2. Open the project folder in Visual Studio Code.
+3. Open index.html using Live Server.
+4. Click Start Game.
+5. Collect the correct letters and complete the words.
 
-**Project Name:** WORD BUILDER
-
-**Project Code:** G0377
-
-**Project Type:** 2D Educational Game
-
-**Developed Using:** HTML, CSS and JavaScript
+## 🌐 Live Demo
+https://harshiniprojects.github.io/word-builder-game/
 
 ## 👩‍💻 Developer
+Harshini KP
 
-Developed as an educational game development project.
-
-## 📜 Conclusion
-
-WORD BUILDER provides an interactive and enjoyable way to learn word formation and spelling. Through three challenging levels, players can improve their vocabulary while enjoying a simple 2D gaming experience.
+## 📄 Project Purpose
+This project is developed to improve basic web development, JavaScript programming, keyboard interaction, and game development skills.
