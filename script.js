@@ -1,12 +1,14 @@
 
 /* =========================================
    WORD BUILDER - G0377
-   PHASE 03 - HTML5 CANVAS SETUP
+   PHASE 04 - PLAYER CHARACTER CREATION
 ========================================= */
 
-// CANVAS SETUP
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+
+const GAME_WIDTH = 800;
+const GAME_HEIGHT = 450;
 
 // GAME VARIABLES
 let score = 0;
@@ -14,41 +16,22 @@ let level = 1;
 let timer = 60;
 let gameRunning = false;
 
-// CANVAS DIMENSIONS
-const GAME_WIDTH = 800;
-const GAME_HEIGHT = 450;
-
 // GROUND
 const ground = {
     x: 0,
     y: 390,
-    width: GAME_WIDTH,
+    width: 800,
     height: 60
 };
 
 // PLATFORMS
 const platforms = [
-    {
-        x: 100,
-        y: 300,
-        width: 150,
-        height: 15
-    },
-    {
-        x: 330,
-        y: 250,
-        width: 150,
-        height: 15
-    },
-    {
-        x: 560,
-        y: 300,
-        width: 150,
-        height: 15
-    }
+    { x: 100, y: 300, width: 150, height: 15 },
+    { x: 330, y: 250, width: 150, height: 15 },
+    { x: 560, y: 300, width: 150, height: 15 }
 ];
 
-// DECORATIVE STARS
+// STARS
 const stars = [
     { x: 80, y: 65, size: 3 },
     { x: 200, y: 110, size: 2 },
@@ -58,12 +41,20 @@ const stars = [
     { x: 750, y: 150, size: 2 }
 ];
 
-// DRAW BACKGROUND
+// PLAYER CHARACTER
+const player = {
+    x: 370,
+    y: 330,
+    width: 45,
+    height: 60,
+    speed: 5,
+    color: "#4cc9f0"
+};
+
+// BACKGROUND
 function drawBackground() {
 
-    const gradient = ctx.createLinearGradient(
-        0, 0, 0, GAME_HEIGHT
-    );
+    const gradient = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
 
     gradient.addColorStop(0, "#10182d");
     gradient.addColorStop(1, "#26385c");
@@ -71,70 +62,37 @@ function drawBackground() {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-    // Stars
     stars.forEach(star => {
 
         ctx.beginPath();
-
-        ctx.arc(
-            star.x,
-            star.y,
-            star.size,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fillStyle = "#ffffff";
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fillStyle = "white";
         ctx.fill();
 
     });
-
 }
 
-// DRAW GROUND
+// GROUND
 function drawGround() {
 
     ctx.fillStyle = "#294d43";
+    ctx.fillRect(ground.x, ground.y, ground.width, ground.height);
 
-    ctx.fillRect(
-        ground.x,
-        ground.y,
-        ground.width,
-        ground.height
-    );
-
-    // Ground top line
     ctx.fillStyle = "#68c69a";
+    ctx.fillRect(ground.x, ground.y, ground.width, 7);
 
-    ctx.fillRect(
-        ground.x,
-        ground.y,
-        ground.width,
-        7
-    );
-
-    // Ground decoration
     ctx.fillStyle = "#477c63";
 
     for (let x = 20; x < GAME_WIDTH; x += 50) {
-
-        ctx.fillRect(
-            x,
-            ground.y + 22,
-            20,
-            5
-        );
-
+        ctx.fillRect(x, ground.y + 22, 20, 5);
     }
-
 }
 
-// DRAW PLATFORMS
+// PLATFORMS
 function drawPlatforms() {
 
     platforms.forEach(platform => {
 
-        // Platform body
         ctx.fillStyle = "#d69b42";
 
         ctx.fillRect(
@@ -144,7 +102,6 @@ function drawPlatforms() {
             platform.height
         );
 
-        // Platform top
         ctx.fillStyle = "#ffd166";
 
         ctx.fillRect(
@@ -154,7 +111,6 @@ function drawPlatforms() {
             5
         );
 
-        // Border
         ctx.strokeStyle = "#fff0b3";
         ctx.lineWidth = 2;
 
@@ -164,51 +120,152 @@ function drawPlatforms() {
             platform.width,
             platform.height
         );
-
     });
-
 }
 
-// DRAW GAME TITLE
-function drawCanvasTitle() {
+// PLAYER CHARACTER DESIGN
+function drawPlayer() {
+
+    // Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.beginPath();
+    ctx.ellipse(
+        player.x + player.width / 2,
+        player.y + player.height + 3,
+        25,
+        6,
+        0,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    // Legs
+    ctx.fillStyle = "#273c75";
+
+    ctx.fillRect(
+        player.x + 8,
+        player.y + 42,
+        10,
+        17
+    );
+
+    ctx.fillRect(
+        player.x + 27,
+        player.y + 42,
+        10,
+        17
+    );
+
+    // Shoes
+    ctx.fillStyle = "#ffd166";
+
+    ctx.fillRect(player.x + 5, player.y + 55, 15, 5);
+    ctx.fillRect(player.x + 25, player.y + 55, 15, 5);
+
+    // Body
+    ctx.fillStyle = player.color;
+
+    ctx.fillRect(
+        player.x + 5,
+        player.y + 19,
+        35,
+        27
+    );
+
+    // Arms
+    ctx.fillStyle = "#f4b183";
+
+    ctx.fillRect(player.x, player.y + 22, 7, 20);
+    ctx.fillRect(player.x + 38, player.y + 22, 7, 20);
+
+    // Head
+    ctx.fillStyle = "#f4b183";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        player.x + 22,
+        player.y + 12,
+        13,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    // Hair
+    ctx.fillStyle = "#33251f";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        player.x + 22,
+        player.y + 7,
+        13,
+        Math.PI,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = "#222222";
+
+    ctx.beginPath();
+    ctx.arc(player.x + 17, player.y + 12, 2, 0, Math.PI * 2);
+    ctx.arc(player.x + 27, player.y + 12, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Smile
+    ctx.strokeStyle = "#7a3025";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.arc(
+        player.x + 22,
+        player.y + 15,
+        5,
+        0.2,
+        Math.PI - 0.2
+    );
+    ctx.stroke();
+}
+
+// GAME TITLE
+function drawTitle() {
 
     ctx.textAlign = "center";
 
     ctx.fillStyle = "#ffd166";
-    ctx.font = "bold 32px Arial";
+    ctx.font = "bold 28px Arial";
 
     ctx.fillText(
         "WORD BUILDER",
         GAME_WIDTH / 2,
-        180
+        120
     );
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "18px Arial";
+    ctx.font = "17px Arial";
 
     ctx.fillText(
         "Collect Letters and Build Words!",
         GAME_WIDTH / 2,
-        215
+        150
     );
-
 }
 
-// DRAW GAME ARENA
+// MAIN DRAW FUNCTION
 function drawGame() {
 
-    ctx.clearRect(
-        0,
-        0,
-        GAME_WIDTH,
-        GAME_HEIGHT
-    );
+    ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
     drawBackground();
     drawGround();
     drawPlatforms();
-    drawCanvasTitle();
-
+    drawTitle();
+    drawPlayer();
 }
 
 // START BUTTON
@@ -218,18 +275,14 @@ const gameStatus = document.getElementById("gameStatus");
 startBtn.addEventListener("click", function() {
 
     gameRunning = true;
-
     gameStatus.textContent = "STARTED";
-
-    startBtn.textContent = "GAME READY";
 
     drawGame();
 
-    console.log("Word Builder Phase 03 Started");
-
+    console.log("Player Character Created!");
 });
 
-// INITIALIZE CANVAS
+// INITIAL GAME SCREEN
 drawGame();
 
-console.log("Phase 03 - Canvas Setup Completed");
+console.log("Phase 04 Completed");
