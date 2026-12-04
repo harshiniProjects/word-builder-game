@@ -1,7 +1,7 @@
 
 /* =====================================
    WORD BUILDER - G0377
-   PHASE 20 - ADVANCED LETTER GENERATION
+   PHASE 21 - DIFFICULTY ENHANCEMENT
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -22,6 +22,13 @@ let gameWon = false;
 let timerInterval = null;
 let animationId = null;
 
+// DIFFICULTY SETTINGS
+let difficultyLevel = 1;
+let difficultyMessage = "EASY";
+
+let normalSpeedMultiplier = 1;
+let bonusSpeedMultiplier = 1;
+
 // WORD SETTINGS
 const targetWord = "FIRE";
 let collectedLetters = [];
@@ -29,7 +36,7 @@ let formedWord = "";
 
 const maxCollectedLetters = 12;
 
-// SCORE
+// SCORE SETTINGS
 const NORMAL_POINTS = 10;
 const BONUS_POINTS = 20;
 
@@ -83,40 +90,33 @@ const keys = {
 };
 
 // =====================================
-// PHASE 20: ADVANCED LETTER GENERATION
+// ADVANCED LETTER GENERATION
 // =====================================
 
 function getRandomLetter() {
-
-    // 75% CHANCE - TARGET LETTERS
     if (Math.random() < 0.75) {
-
         return targetLetters[
             Math.floor(Math.random() * targetLetters.length)
         ];
-
     }
 
-    // 25% CHANCE - RANDOM ALPHABET
     return alphabet[
         Math.floor(Math.random() * alphabet.length)
     ];
 }
 
 function generateLetter() {
-
     return {
         x: 20 + Math.random() * 740,
         y: -30 - Math.random() * 100,
         width: 30,
         height: 30,
-        speed: 1 + Math.random() * 2.5,
+        speed: (1 + Math.random() * 2.5) * normalSpeedMultiplier,
         value: getRandomLetter()
     };
 }
 
 function generateBonusLetter() {
-
     const value = targetLetters[
         Math.floor(Math.random() * targetLetters.length)
     ];
@@ -126,33 +126,69 @@ function generateBonusLetter() {
         y: -50 - Math.random() * 100,
         width: 34,
         height: 34,
-        speed: 1.5 + Math.random() * 2,
+        speed: (1.5 + Math.random() * 2) * bonusSpeedMultiplier,
         value: value,
         points: BONUS_POINTS
     };
 }
 
 function createLetters() {
-
     letters = [];
     bonusLetters = [];
 
     for (let i = 0; i < 10; i++) {
-
         const letter = generateLetter();
-
         letter.y = -i * 65;
-
         letters.push(letter);
     }
 
     for (let i = 0; i < 3; i++) {
-
         const bonus = generateBonusLetter();
-
         bonus.y = -i * 150 - 100;
-
         bonusLetters.push(bonus);
+    }
+}
+
+// =====================================
+// PHASE 21: DIFFICULTY ENHANCEMENT
+// =====================================
+
+function updateDifficulty() {
+    let newLevel = 1;
+
+    if (timeLeft <= 15) {
+        newLevel = 4;
+    } else if (timeLeft <= 30) {
+        newLevel = 3;
+    } else if (timeLeft <= 45) {
+        newLevel = 2;
+    }
+
+    if (newLevel !== difficultyLevel) {
+        difficultyLevel = newLevel;
+
+        normalSpeedMultiplier = 1 + (difficultyLevel - 1) * 0.35;
+        bonusSpeedMultiplier = 1 + (difficultyLevel - 1) * 0.30;
+
+        difficultyMessage = [
+            "",
+            "EASY",
+            "MEDIUM",
+            "HARD",
+            "EXTREME"
+        ][difficultyLevel];
+
+        // Update existing falling letters too
+        letters.forEach(letter => {
+            letter.speed = (1 + Math.random() * 2.5) * normalSpeedMultiplier;
+        });
+
+        bonusLetters.forEach(letter => {
+            letter.speed = (1.5 + Math.random() * 2) * bonusSpeedMultiplier;
+        });
+
+        validationMessage = "Difficulty increased: " + difficultyMessage;
+        messageColor = "#ffcc66";
     }
 }
 
@@ -161,21 +197,13 @@ function createLetters() {
 // =====================================
 
 function updatePlayer() {
-
     if (keys.ArrowLeft) player.x -= player.speed;
     if (keys.ArrowRight) player.x += player.speed;
     if (keys.ArrowUp) player.y -= player.speed;
     if (keys.ArrowDown) player.y += player.speed;
 
-    player.x = Math.max(
-        0,
-        Math.min(GAME_WIDTH - player.width, player.x)
-    );
-
-    player.y = Math.max(
-        0,
-        Math.min(ground.y - player.height, player.y)
-    );
+    player.x = Math.max(0, Math.min(GAME_WIDTH - player.width, player.x));
+    player.y = Math.max(0, Math.min(ground.y - player.height, player.y));
 }
 
 // =====================================
@@ -183,32 +211,22 @@ function updatePlayer() {
 // =====================================
 
 function updateLetters() {
-
     letters.forEach((letter, index) => {
-
         letter.y += letter.speed;
 
         if (letter.y > GAME_HEIGHT) {
-
             letters[index] = generateLetter();
-
         }
-
     });
 }
 
 function updateBonusLetters() {
-
     bonusLetters.forEach((letter, index) => {
-
         letter.y += letter.speed;
 
         if (letter.y > GAME_HEIGHT) {
-
             bonusLetters[index] = generateBonusLetter();
-
         }
-
     });
 }
 
@@ -217,25 +235,21 @@ function updateBonusLetters() {
 // =====================================
 
 function isColliding(a, b) {
-
     return (
         a.x < b.x + b.width &&
         a.x + a.width > b.x &&
         a.y < b.y + b.height &&
         a.y + a.height > b.y
     );
-
 }
 
 function getPlayerBox() {
-
     return {
         x: player.x,
         y: player.y,
         width: player.width,
         height: player.height
     };
-
 }
 
 // =====================================
@@ -243,30 +257,21 @@ function getPlayerBox() {
 // =====================================
 
 function checkLetterCollection() {
-
     letters.forEach((letter, index) => {
-
         if (isColliding(getPlayerBox(), letter)) {
-
             if (collectedLetters.length < maxCollectedLetters) {
-
                 collectedLetters.push(letter.value);
                 score += NORMAL_POINTS;
 
                 validationMessage = "Letter collected!";
                 messageColor = "#ffffff";
-
             } else {
-
                 validationMessage = "Letter storage is full!";
                 messageColor = "#ff7777";
-
             }
 
             letters[index] = generateLetter();
-
         }
-
     });
 }
 
@@ -275,50 +280,37 @@ function checkLetterCollection() {
 // =====================================
 
 function checkBonusCollection() {
-
     bonusLetters.forEach((letter, index) => {
-
         if (isColliding(getPlayerBox(), letter)) {
-
             if (collectedLetters.length < maxCollectedLetters) {
-
                 collectedLetters.push(letter.value);
                 score += BONUS_POINTS;
 
                 validationMessage = "BONUS LETTER! +20 POINTS";
                 messageColor = "#ffd700";
-
             } else {
-
                 validationMessage = "Letter storage is full!";
                 messageColor = "#ff7777";
-
             }
 
             bonusLetters[index] = generateBonusLetter();
-
         }
-
     });
 }
 
 // =====================================
-// WORD FORMATION
+// WORD FORMATION AND VALIDATION
 // =====================================
 
 function formWord() {
-
     formedWord = collectedLetters.join("");
     validateWord();
-
 }
 
 function validateWord() {
-
     formedWord = collectedLetters.join("");
 
     if (formedWord === targetWord) {
-
         score += 50;
 
         gameWon = true;
@@ -328,29 +320,20 @@ function validateWord() {
         messageColor = "#00ff88";
 
         clearInterval(timerInterval);
-
     } else {
-
         validationMessage = "Wrong word! Try again.";
         messageColor = "#ff7777";
-
     }
-
 }
 
 function removeLastLetter() {
-
     if (collectedLetters.length > 0 && gameRunning) {
-
         collectedLetters.pop();
-
         formedWord = collectedLetters.join("");
 
         validationMessage = "Last letter removed";
         messageColor = "#ffffff";
-
     }
-
 }
 
 // =====================================
@@ -358,22 +341,17 @@ function removeLastLetter() {
 // =====================================
 
 function showHint() {
-
     if (!gameRunning) return;
 
     if (hintCount >= maxHints) {
-
         hintMessage = "No hints remaining!";
         return;
-
     }
 
     const nextLetter = targetWord[hintCount];
 
     hintMessage = "HINT: NEXT LETTER IS " + nextLetter;
-
     hintCount++;
-
 }
 
 // =====================================
@@ -381,26 +359,21 @@ function showHint() {
 // =====================================
 
 function startTimer() {
-
     clearInterval(timerInterval);
 
     timerInterval = setInterval(() => {
-
         if (gameRunning && timeLeft > 0) {
             timeLeft--;
+            updateDifficulty();
         }
 
         if (timeLeft <= 0 && !gameWon) {
-
             gameRunning = false;
             gameOver = true;
 
             clearInterval(timerInterval);
-
         }
-
     }, 1000);
-
 }
 
 // =====================================
@@ -408,10 +381,7 @@ function startTimer() {
 // =====================================
 
 function drawBackground() {
-
-    const gradient = ctx.createLinearGradient(
-        0, 0, GAME_WIDTH, GAME_HEIGHT
-    );
+    const gradient = ctx.createLinearGradient(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
     gradient.addColorStop(0, "#17143b");
     gradient.addColorStop(1, "#43216b");
@@ -420,64 +390,36 @@ function drawBackground() {
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
     for (let i = 0; i < 35; i++) {
-
         const x = (i * 97) % GAME_WIDTH;
         const y = (i * 53) % 220;
 
         ctx.fillStyle = "rgba(255,255,255,0.5)";
-
         ctx.beginPath();
         ctx.arc(x, y, 2, 0, Math.PI * 2);
         ctx.fill();
-
     }
-
 }
 
 // =====================================
-// DRAW GROUND
+// DRAW GROUND AND PLATFORMS
 // =====================================
 
 function drawGround() {
-
     ctx.fillStyle = "#25164d";
-
-    ctx.fillRect(
-        ground.x,
-        ground.y,
-        ground.width,
-        ground.height
-    );
+    ctx.fillRect(ground.x, ground.y, ground.width, ground.height);
 
     ctx.fillStyle = "#a855f7";
     ctx.fillRect(0, ground.y, GAME_WIDTH, 4);
-
 }
 
 function drawPlatforms() {
-
     platforms.forEach(platform => {
-
         ctx.fillStyle = "#9333ea";
-
-        ctx.fillRect(
-            platform.x,
-            platform.y,
-            platform.width,
-            platform.height
-        );
+        ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
 
         ctx.fillStyle = "#d8b4fe";
-
-        ctx.fillRect(
-            platform.x,
-            platform.y,
-            platform.width,
-            3
-        );
-
+        ctx.fillRect(platform.x, platform.y, platform.width, 3);
     });
-
 }
 
 // =====================================
@@ -485,76 +427,37 @@ function drawPlatforms() {
 // =====================================
 
 function drawPlayer() {
-
     ctx.fillStyle = "#38bdf8";
-
-    ctx.fillRect(
-        player.x + 7,
-        player.y + 20,
-        31,
-        30
-    );
+    ctx.fillRect(player.x + 7, player.y + 20, 31, 30);
 
     ctx.fillStyle = "#ffd6a5";
-
     ctx.beginPath();
-
-    ctx.arc(
-        player.x + 22,
-        player.y + 13,
-        13,
-        0,
-        Math.PI * 2
-    );
-
+    ctx.arc(player.x + 22, player.y + 13, 13, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#29202b";
-
     ctx.beginPath();
-
-    ctx.arc(
-        player.x + 22,
-        player.y + 9,
-        13,
-        Math.PI,
-        Math.PI * 2
-    );
-
+    ctx.arc(player.x + 22, player.y + 9, 13, Math.PI, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#222222";
-
     ctx.fillRect(player.x + 16, player.y + 13, 3, 3);
     ctx.fillRect(player.x + 26, player.y + 13, 3, 3);
 
     ctx.fillStyle = "#f8fafc";
-
     ctx.fillRect(player.x + 9, player.y + 50, 10, 9);
     ctx.fillRect(player.x + 27, player.y + 50, 10, 9);
-
 }
 
 // =====================================
-// DRAW NORMAL LETTERS
+// DRAW LETTERS
 // =====================================
 
 function drawLetters() {
-
     letters.forEach(letter => {
-
         ctx.fillStyle = "#1e293b";
-
         ctx.beginPath();
-
-        ctx.roundRect(
-            letter.x,
-            letter.y,
-            letter.width,
-            letter.height,
-            7
-        );
-
+        ctx.roundRect(letter.x, letter.y, letter.width, letter.height, 7);
         ctx.fill();
 
         ctx.strokeStyle = "#facc15";
@@ -565,59 +468,27 @@ function drawLetters() {
         ctx.font = "bold 20px Arial";
         ctx.textAlign = "center";
 
-        ctx.fillText(
-            letter.value,
-            letter.x + 15,
-            letter.y + 22
-        );
-
+        ctx.fillText(letter.value, letter.x + 15, letter.y + 22);
     });
-
 }
 
-// =====================================
-// DRAW BONUS LETTERS
-// =====================================
-
 function drawBonusLetters() {
-
     bonusLetters.forEach(letter => {
-
         ctx.fillStyle = "#ffd700";
-
         ctx.beginPath();
-
-        ctx.roundRect(
-            letter.x,
-            letter.y,
-            letter.width,
-            letter.height,
-            8
-        );
-
+        ctx.roundRect(letter.x, letter.y, letter.width, letter.height, 8);
         ctx.fill();
 
         ctx.fillStyle = "#43210b";
         ctx.font = "bold 21px Arial";
         ctx.textAlign = "center";
 
-        ctx.fillText(
-            letter.value,
-            letter.x + 17,
-            letter.y + 23
-        );
+        ctx.fillText(letter.value, letter.x + 17, letter.y + 23);
 
         ctx.fillStyle = "#ffffff";
         ctx.font = "bold 11px Arial";
-
-        ctx.fillText(
-            "+20",
-            letter.x + 17,
-            letter.y - 5
-        );
-
+        ctx.fillText("+20", letter.x + 17, letter.y - 5);
     });
-
 }
 
 // =====================================
@@ -625,16 +496,13 @@ function drawBonusLetters() {
 // =====================================
 
 function drawGameInfo() {
-
     ctx.textAlign = "left";
-
-    ctx.fillStyle = "#ffffff";
     ctx.font = "bold 17px Arial";
 
+    ctx.fillStyle = "#ffffff";
     ctx.fillText("SCORE: " + score, 20, 30);
 
     ctx.fillStyle = timeLeft <= 10 ? "#ff4444" : "#ffffff";
-
     ctx.fillText("TIME: " + timeLeft, 680, 30);
 
     ctx.fillStyle = "#ffd700";
@@ -643,6 +511,9 @@ function drawGameInfo() {
     ctx.fillStyle = "#ffffff";
     ctx.fillText("LEVEL 2", 680, 55);
 
+    // DIFFICULTY DISPLAY
+    ctx.fillStyle = "#ffcc66";
+    ctx.fillText("DIFFICULTY: " + difficultyMessage, 320, 30);
 }
 
 // =====================================
@@ -650,53 +521,34 @@ function drawGameInfo() {
 // =====================================
 
 function drawWordInfo() {
-
     ctx.textAlign = "left";
-
-    ctx.fillStyle = "#ffffff";
     ctx.font = "bold 17px Arial";
 
+    ctx.fillStyle = "#ffffff";
     ctx.fillText("TARGET WORD: " + targetWord, 20, 85);
 
     ctx.fillStyle = "#facc15";
-
-    ctx.fillText(
-        "COLLECTED: " + collectedLetters.join(" "),
-        20,
-        115
-    );
+    ctx.fillText("COLLECTED: " + collectedLetters.join(" "), 20, 115);
 
     ctx.fillStyle = "#ffffff";
-
-    ctx.fillText(
-        "FORMED WORD: " + formedWord,
-        20,
-        145
-    );
+    ctx.fillText("FORMED WORD: " + formedWord, 20, 145);
 
     ctx.fillStyle = messageColor;
-
     ctx.fillText(validationMessage, 20, 175);
 
     ctx.fillStyle = "#67e8f9";
-
     ctx.fillText(hintMessage, 20, 205);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "14px Arial";
 
-    ctx.fillText(
-        "HINTS USED: " + hintCount + "/" + maxHints,
-        20,
-        230
-    );
+    ctx.fillText("HINTS USED: " + hintCount + "/" + maxHints, 20, 230);
 
     ctx.fillText(
         "ENTER: Check | BACKSPACE: Remove | H: Hint",
         20,
         255
     );
-
 }
 
 // =====================================
@@ -704,12 +556,10 @@ function drawWordInfo() {
 // =====================================
 
 function drawCollectedLetters() {
-
     const startX = 20;
     const startY = 280;
 
     for (let i = 0; i < maxCollectedLetters; i++) {
-
         const x = startX + i * 40;
 
         ctx.fillStyle = "#312e81";
@@ -719,21 +569,13 @@ function drawCollectedLetters() {
         ctx.strokeRect(x, startY, 32, 35);
 
         if (collectedLetters[i]) {
-
             ctx.fillStyle = "#facc15";
             ctx.font = "bold 20px Arial";
             ctx.textAlign = "center";
 
-            ctx.fillText(
-                collectedLetters[i],
-                x + 16,
-                startY + 24
-            );
-
+            ctx.fillText(collectedLetters[i], x + 16, startY + 24);
         }
-
     }
-
 }
 
 // =====================================
@@ -741,7 +583,6 @@ function drawCollectedLetters() {
 // =====================================
 
 function drawResultScreen() {
-
     ctx.fillStyle = "rgba(0,0,0,0.8)";
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
@@ -759,12 +600,7 @@ function drawResultScreen() {
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 25px Arial";
 
-    ctx.fillText(
-        "FINAL SCORE: " + score,
-        GAME_WIDTH / 2,
-        240
-    );
-
+    ctx.fillText("FINAL SCORE: " + score, GAME_WIDTH / 2, 240);
 }
 
 // =====================================
@@ -772,7 +608,6 @@ function drawResultScreen() {
 // =====================================
 
 function drawGame() {
-
     drawBackground();
     drawGround();
     drawPlatforms();
@@ -789,7 +624,6 @@ function drawGame() {
     if (gameOver || gameWon) {
         drawResultScreen();
     }
-
 }
 
 // =====================================
@@ -797,11 +631,9 @@ function drawGame() {
 // =====================================
 
 function gameLoop() {
-
     if (!gameRunning) return;
 
     updatePlayer();
-
     updateLetters();
     updateBonusLetters();
 
@@ -811,7 +643,6 @@ function gameLoop() {
     drawGame();
 
     animationId = requestAnimationFrame(gameLoop);
-
 }
 
 // =====================================
@@ -819,12 +650,9 @@ function gameLoop() {
 // =====================================
 
 document.addEventListener("keydown", function(event) {
-
     if (keys.hasOwnProperty(event.key)) {
-
         keys[event.key] = true;
         event.preventDefault();
-
     }
 
     if (event.key === "Enter" && gameRunning) {
@@ -832,24 +660,19 @@ document.addEventListener("keydown", function(event) {
     }
 
     if (event.key === "Backspace" && gameRunning) {
-
         event.preventDefault();
         removeLastLetter();
-
     }
 
     if (event.key.toLowerCase() === "h" && !event.repeat) {
         showHint();
     }
-
 });
 
 document.addEventListener("keyup", function(event) {
-
     if (keys.hasOwnProperty(event.key)) {
         keys[event.key] = false;
     }
-
 });
 
 // =====================================
@@ -857,7 +680,6 @@ document.addEventListener("keyup", function(event) {
 // =====================================
 
 function startGame() {
-
     if (gameRunning || gameOver || gameWon) return;
 
     score = 0;
@@ -866,6 +688,12 @@ function startGame() {
     gameRunning = true;
     gameOver = false;
     gameWon = false;
+
+    difficultyLevel = 1;
+    difficultyMessage = "EASY";
+
+    normalSpeedMultiplier = 1;
+    bonusSpeedMultiplier = 1;
 
     collectedLetters = [];
     formedWord = "";
@@ -887,7 +715,6 @@ function startGame() {
     gameLoop();
 
     startBtn.disabled = true;
-
 }
 
 startBtn.addEventListener("click", startGame);
