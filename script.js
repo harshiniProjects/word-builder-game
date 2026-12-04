@@ -1,7 +1,7 @@
 
 /* =====================================
    WORD BUILDER - G0377
-   PHASE 21 - DIFFICULTY ENHANCEMENT
+   PHASE 22 - LEVEL 2 WORD CHALLENGES
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -13,7 +13,7 @@ const GAME_HEIGHT = 450;
 
 // GAME VARIABLES
 let score = 0;
-let timeLeft = 60;
+let timeLeft = 90;
 
 let gameRunning = false;
 let gameOver = false;
@@ -22,15 +22,12 @@ let gameWon = false;
 let timerInterval = null;
 let animationId = null;
 
-// DIFFICULTY SETTINGS
-let difficultyLevel = 1;
-let difficultyMessage = "EASY";
+// WORD CHALLENGES
+const wordChallenges = ["FIRE", "TREE", "STAR"];
 
-let normalSpeedMultiplier = 1;
-let bonusSpeedMultiplier = 1;
+let currentChallenge = 0;
+let targetWord = wordChallenges[currentChallenge];
 
-// WORD SETTINGS
-const targetWord = "FIRE";
 let collectedLetters = [];
 let formedWord = "";
 
@@ -39,6 +36,14 @@ const maxCollectedLetters = 12;
 // SCORE SETTINGS
 const NORMAL_POINTS = 10;
 const BONUS_POINTS = 20;
+const WORD_BONUS = 50;
+
+// DIFFICULTY
+let difficultyLevel = 1;
+let difficultyMessage = "EASY";
+
+let normalSpeedMultiplier = 1;
+let bonusSpeedMultiplier = 1;
 
 // HINT SYSTEM
 let hintCount = 0;
@@ -79,7 +84,6 @@ let letters = [];
 let bonusLetters = [];
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const targetLetters = ["F", "I", "R", "E"];
 
 // KEYBOARD
 const keys = {
@@ -94,9 +98,11 @@ const keys = {
 // =====================================
 
 function getRandomLetter() {
+    const requiredLetters = targetWord.split("");
+
     if (Math.random() < 0.75) {
-        return targetLetters[
-            Math.floor(Math.random() * targetLetters.length)
+        return requiredLetters[
+            Math.floor(Math.random() * requiredLetters.length)
         ];
     }
 
@@ -117,9 +123,7 @@ function generateLetter() {
 }
 
 function generateBonusLetter() {
-    const value = targetLetters[
-        Math.floor(Math.random() * targetLetters.length)
-    ];
+    const requiredLetters = targetWord.split("");
 
     return {
         x: 20 + Math.random() * 740,
@@ -127,7 +131,9 @@ function generateBonusLetter() {
         width: 34,
         height: 34,
         speed: (1.5 + Math.random() * 2) * bonusSpeedMultiplier,
-        value: value,
+        value: requiredLetters[
+            Math.floor(Math.random() * requiredLetters.length)
+        ],
         points: BONUS_POINTS
     };
 }
@@ -150,7 +156,7 @@ function createLetters() {
 }
 
 // =====================================
-// PHASE 21: DIFFICULTY ENHANCEMENT
+// PHASE 21 - DIFFICULTY
 // =====================================
 
 function updateDifficulty() {
@@ -178,7 +184,6 @@ function updateDifficulty() {
             "EXTREME"
         ][difficultyLevel];
 
-        // Update existing falling letters too
         letters.forEach(letter => {
             letter.speed = (1 + Math.random() * 2.5) * normalSpeedMultiplier;
         });
@@ -253,7 +258,7 @@ function getPlayerBox() {
 }
 
 // =====================================
-// NORMAL LETTER COLLECTION
+// LETTER COLLECTION
 // =====================================
 
 function checkLetterCollection() {
@@ -275,10 +280,6 @@ function checkLetterCollection() {
     });
 }
 
-// =====================================
-// BONUS LETTER COLLECTION
-// =====================================
-
 function checkBonusCollection() {
     bonusLetters.forEach((letter, index) => {
         if (isColliding(getPlayerBox(), letter)) {
@@ -299,7 +300,7 @@ function checkBonusCollection() {
 }
 
 // =====================================
-// WORD FORMATION AND VALIDATION
+// PHASE 22 - WORD CHALLENGES
 // =====================================
 
 function formWord() {
@@ -311,15 +312,36 @@ function validateWord() {
     formedWord = collectedLetters.join("");
 
     if (formedWord === targetWord) {
-        score += 50;
+        score += WORD_BONUS;
 
-        gameWon = true;
-        gameRunning = false;
+        currentChallenge++;
 
-        validationMessage = "CORRECT WORD!";
+        if (currentChallenge >= wordChallenges.length) {
+            gameWon = true;
+            gameRunning = false;
+
+            validationMessage = "ALL WORDS COMPLETED!";
+            messageColor = "#00ff88";
+
+            clearInterval(timerInterval);
+            return;
+        }
+
+        // NEXT CHALLENGE
+        targetWord = wordChallenges[currentChallenge];
+
+        collectedLetters = [];
+        formedWord = "";
+
+        hintCount = 0;
+        hintMessage = "Press H for a hint";
+
+        // Generate new letters for the next word
+        createLetters();
+
+        validationMessage = "Correct! Next word: " + targetWord;
         messageColor = "#00ff88";
 
-        clearInterval(timerInterval);
     } else {
         validationMessage = "Wrong word! Try again.";
         messageColor = "#ff7777";
@@ -511,9 +533,15 @@ function drawGameInfo() {
     ctx.fillStyle = "#ffffff";
     ctx.fillText("LEVEL 2", 680, 55);
 
-    // DIFFICULTY DISPLAY
     ctx.fillStyle = "#ffcc66";
     ctx.fillText("DIFFICULTY: " + difficultyMessage, 320, 30);
+
+    ctx.fillStyle = "#67e8f9";
+    ctx.fillText(
+        "CHALLENGE: " + (currentChallenge + 1) + "/" + wordChallenges.length,
+        320,
+        55
+    );
 }
 
 // =====================================
@@ -589,10 +617,10 @@ function drawResultScreen() {
     ctx.textAlign = "center";
 
     ctx.fillStyle = gameWon ? "#00ff88" : "#ff5555";
-    ctx.font = "bold 42px Arial";
+    ctx.font = "bold 38px Arial";
 
     ctx.fillText(
-        gameWon ? "LEVEL 2 COMPLETED!" : "GAME OVER!",
+        gameWon ? "ALL CHALLENGES COMPLETED!" : "GAME OVER!",
         GAME_WIDTH / 2,
         190
     );
@@ -683,11 +711,14 @@ function startGame() {
     if (gameRunning || gameOver || gameWon) return;
 
     score = 0;
-    timeLeft = 60;
+    timeLeft = 90;
 
     gameRunning = true;
     gameOver = false;
     gameWon = false;
+
+    currentChallenge = 0;
+    targetWord = wordChallenges[currentChallenge];
 
     difficultyLevel = 1;
     difficultyMessage = "EASY";
