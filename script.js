@@ -1,7 +1,7 @@
 
 /* =====================================
-   WORD BUILDER - PHASE 07
-   LETTER FALLING ANIMATION
+   WORD BUILDER - PHASE 08
+   LETTER COLLECTION SYSTEM
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -14,10 +14,7 @@ let gameRunning = false;
 let gameStatus = "READY";
 
 const ground = {
-    x: 0,
-    y: 390,
-    width: 800,
-    height: 60
+    x: 0, y: 390, width: 800, height: 60
 };
 
 const platforms = [
@@ -27,10 +24,8 @@ const platforms = [
 ];
 
 const player = {
-    x: 370,
-    y: 330,
-    width: 45,
-    height: 60,
+    x: 370, y: 330,
+    width: 45, height: 60,
     speed: 5,
     color: "#4cc9f0"
 };
@@ -44,11 +39,12 @@ const keys = {
 
 // LETTER SETTINGS
 let letters = [];
+let collectedLetters = [];
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const maxLetters = 10;
 
-// GENERATE RANDOM LETTER
+// GENERATE LETTER
 function generateLetter() {
 
     const randomLetter =
@@ -68,23 +64,21 @@ function generateLetter() {
 function createLetters() {
 
     letters = [];
+    collectedLetters = [];
 
     for (let i = 0; i < maxLetters; i++) {
         letters.push(generateLetter());
     }
 }
 
-// UPDATE LETTER FALLING
+// UPDATE LETTERS
 function updateLetters() {
 
     letters.forEach(letter => {
 
-        // Move letter downwards
         letter.y += letter.speed;
 
-        // When letter reaches bottom, restart from top
         if (letter.y > GAME_HEIGHT + 25) {
-
             letter.y = -30;
             letter.x = Math.floor(Math.random() * 740) + 30;
 
@@ -94,6 +88,43 @@ function updateLetters() {
             letter.speed = 1 + Math.random() * 1.5;
         }
     });
+}
+
+// COLLISION DETECTION
+function checkLetterCollection() {
+
+    for (let i = letters.length - 1; i >= 0; i--) {
+
+        const letter = letters[i];
+
+        const letterLeft = letter.x - 18;
+        const letterRight = letter.x + 18;
+        const letterTop = letter.y - 22;
+        const letterBottom = letter.y + 20;
+
+        const playerLeft = player.x;
+        const playerRight = player.x + player.width;
+        const playerTop = player.y;
+        const playerBottom = player.y + player.height;
+
+        const isColliding =
+            playerRight > letterLeft &&
+            playerLeft < letterRight &&
+            playerBottom > letterTop &&
+            playerTop < letterBottom;
+
+        if (isColliding) {
+
+            // Store collected letter
+            collectedLetters.push(letter.value);
+
+            // Remove collected letter
+            letters.splice(i, 1);
+
+            // Generate a replacement letter
+            letters.push(generateLetter());
+        }
+    }
 }
 
 // DRAW LETTERS
@@ -125,6 +156,20 @@ function drawLetters() {
     });
 }
 
+// DRAW COLLECTED LETTER COUNT
+function drawCollectionInfo() {
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 18px Arial";
+    ctx.textAlign = "left";
+
+    ctx.fillText(
+        "Collected: " + collectedLetters.length,
+        15,
+        30
+    );
+}
+
 // BACKGROUND
 function drawBackground() {
 
@@ -146,10 +191,8 @@ function drawGround() {
 
     ctx.fillStyle = "#243b55";
     ctx.fillRect(
-        ground.x,
-        ground.y,
-        ground.width,
-        ground.height
+        ground.x, ground.y,
+        ground.width, ground.height
     );
 
     ctx.fillStyle = "#06d6a0";
@@ -164,10 +207,8 @@ function drawPlatforms() {
         ctx.fillStyle = "#4361ee";
 
         ctx.fillRect(
-            platform.x,
-            platform.y,
-            platform.width,
-            platform.height
+            platform.x, platform.y,
+            platform.width, platform.height
         );
     });
 }
@@ -175,17 +216,11 @@ function drawPlatforms() {
 // PLAYER
 function drawPlayer() {
 
-    // Shadow
     ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath();
     ctx.ellipse(
-        player.x + 22,
-        player.y + 62,
-        25,
-        6,
-        0,
-        0,
-        Math.PI * 2
+        player.x + 22, player.y + 62,
+        25, 6, 0, 0, Math.PI * 2
     );
     ctx.fill();
 
@@ -260,6 +295,7 @@ function drawGame() {
     drawPlatforms();
     drawLetters();
     drawPlayer();
+    drawCollectionInfo();
 }
 
 // GAME LOOP
@@ -269,6 +305,9 @@ function gameLoop() {
 
     updatePlayer();
     updateLetters();
+
+    // Check if player touches any letter
+    checkLetterCollection();
 
     drawGame();
 
@@ -299,6 +338,9 @@ document.getElementById("startBtn").addEventListener("click", function() {
 
     gameRunning = true;
     gameStatus = "PLAYING";
+
+    player.x = 370;
+    player.y = 330;
 
     createLetters();
 
