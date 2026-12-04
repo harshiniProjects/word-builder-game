@@ -1,7 +1,7 @@
 
 /* =====================================
-   WORD BUILDER - PHASE 10
-   COLLECTED LETTERS DISPLAY
+   WORD BUILDER - PHASE 11
+   WORD FORMATION SYSTEM
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -39,9 +39,12 @@ const keys = {
     ArrowDown: false
 };
 
-// LETTER SETTINGS
+// WORD SETTINGS
+const targetWord = "APPLE";
+
 let letters = [];
 let collectedLetters = [];
+let formedWord = "";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const maxLetters = 10;
@@ -67,6 +70,7 @@ function createLetters() {
 
     letters = [];
     collectedLetters = [];
+    formedWord = "";
 
     for (let i = 0; i < maxLetters; i++) {
         letters.push(generateLetter());
@@ -117,17 +121,32 @@ function checkCollisions() {
 
         if (isColliding(playerBox, getLetterBox(letter))) {
 
-            // Store letter only if collection space is available
             if (collectedLetters.length < maxCollectedLetters) {
                 collectedLetters.push(letter.value);
             }
 
-            // Remove collected letter
             letters.splice(i, 1);
-
-            // Generate replacement
             letters.push(generateLetter());
         }
+    }
+}
+
+// FORM WORD
+function formWord() {
+
+    formedWord = collectedLetters.join("");
+
+    console.log("Formed Word:", formedWord);
+}
+
+// REMOVE LAST LETTER
+function removeLastLetter() {
+
+    if (collectedLetters.length > 0) {
+
+        collectedLetters.pop();
+
+        formedWord = collectedLetters.join("");
     }
 }
 
@@ -180,6 +199,17 @@ function drawLetters() {
     });
 }
 
+// DRAW TARGET WORD
+function drawTargetWord() {
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 16px Arial";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.fillText("TARGET WORD: " + targetWord, 15, 135);
+}
+
 // DRAW COLLECTED LETTERS
 function drawCollectedLetters() {
 
@@ -193,7 +223,6 @@ function drawCollectedLetters() {
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 15px Arial";
     ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
 
     ctx.fillText("COLLECTED LETTERS", startX, 27);
 
@@ -202,7 +231,6 @@ function drawCollectedLetters() {
         const x = startX + i * (boxWidth + gap);
         const y = startY;
 
-        // Letter box
         ctx.fillStyle = "#243b55";
         ctx.beginPath();
         ctx.roundRect(x, y, boxWidth, boxHeight, 7);
@@ -212,45 +240,60 @@ function drawCollectedLetters() {
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Display collected letter
-        if (collectedLetters[i]) {
+        ctx.fillStyle = collectedLetters[i]
+            ? "#ffd166"
+            : "#718096";
 
-            ctx.fillStyle = "#ffd166";
-            ctx.font = "bold 23px Arial";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
+        ctx.font = "bold 23px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
 
-            ctx.fillText(
-                collectedLetters[i],
-                x + boxWidth / 2,
-                y + boxHeight / 2
-            );
-
-        } else {
-
-            ctx.fillStyle = "#718096";
-            ctx.font = "bold 18px Arial";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-
-            ctx.fillText(
-                "_",
-                x + boxWidth / 2,
-                y + boxHeight / 2
-            );
-        }
+        ctx.fillText(
+            collectedLetters[i] || "_",
+            x + boxWidth / 2,
+            y + boxHeight / 2
+        );
     }
 
-    // Collection count
     ctx.fillStyle = "#06d6a0";
     ctx.font = "bold 14px Arial";
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
 
     ctx.fillText(
-        "Total: " + collectedLetters.length + "/" + maxCollectedLetters,
+        "Total: " + collectedLetters.length +
+        "/" + maxCollectedLetters,
         startX,
         110
+    );
+}
+
+// DRAW FORMED WORD
+function drawFormedWord() {
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 16px Arial";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.fillText("FORMED WORD:", 15, 165);
+
+    ctx.fillStyle = "#ffd166";
+    ctx.font = "bold 22px Arial";
+
+    ctx.fillText(
+        formedWord || "________",
+        165,
+        165
+    );
+
+    ctx.fillStyle = "#b8c7d9";
+    ctx.font = "12px Arial";
+
+    ctx.fillText(
+        "Press ENTER to form | BACKSPACE to remove",
+        15,
+        190
     );
 }
 
@@ -308,43 +351,35 @@ function drawPlayer() {
     );
     ctx.fill();
 
-    // Legs
     ctx.fillStyle = "#264653";
     ctx.fillRect(player.x + 8, player.y + 42, 12, 16);
     ctx.fillRect(player.x + 25, player.y + 42, 12, 16);
 
-    // Shoes
     ctx.fillStyle = "#ffd166";
     ctx.fillRect(player.x + 5, player.y + 55, 17, 5);
     ctx.fillRect(player.x + 24, player.y + 55, 17, 5);
 
-    // Body
     ctx.fillStyle = player.color;
     ctx.fillRect(player.x + 5, player.y + 20, 35, 25);
 
-    // Arms
     ctx.fillStyle = "#f4a261";
     ctx.fillRect(player.x, player.y + 22, 7, 20);
     ctx.fillRect(player.x + 38, player.y + 22, 7, 20);
 
-    // Face
     ctx.fillStyle = "#f4a261";
     ctx.beginPath();
     ctx.arc(player.x + 22, player.y + 12, 13, 0, Math.PI * 2);
     ctx.fill();
 
-    // Hair
     ctx.fillStyle = "#263238";
     ctx.beginPath();
     ctx.arc(player.x + 22, player.y + 5, 13, Math.PI, Math.PI * 2);
     ctx.fill();
 
-    // Eyes
     ctx.fillStyle = "#000000";
     ctx.fillRect(player.x + 17, player.y + 10, 3, 3);
     ctx.fillRect(player.x + 26, player.y + 10, 3, 3);
 
-    // Smile
     ctx.strokeStyle = "#000000";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -375,7 +410,9 @@ function updatePlayer() {
 function drawGame() {
 
     drawBackground();
+    drawTargetWord();
     drawCollectedLetters();
+    drawFormedWord();
     drawGround();
     drawPlatforms();
     drawLetters();
@@ -402,6 +439,20 @@ document.addEventListener("keydown", function(event) {
     if (event.key in keys) {
         event.preventDefault();
         keys[event.key] = true;
+    }
+
+    if (event.key === "Enter") {
+        event.preventDefault();
+        formWord();
+
+        if (!gameRunning) drawGame();
+    }
+
+    if (event.key === "Backspace") {
+        event.preventDefault();
+        removeLastLetter();
+
+        if (!gameRunning) drawGame();
     }
 });
 
