@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Builder Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-container">
+
+        <h1>WORD BUILDER</h1>
+
+        <p class="subtitle">
+            Collect Letters and Build Words!
+        </p>
+
+        <div class="game-info">
+            <div>Score: <span id="score">0</span></div>
+            <div>Level: <span id="level">1</span></div>
+            <div>Time: <span id="timer">60</span></div>
+        </div>
+
+        <canvas id="gameCanvas" width="800" height="450">
+        </canvas>
+
+        <button id="startBtn">START GAME</button>
+
+        <p class="instructions">
+            Use Arrow Keys to Move and Collect Letters.
+        </p>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
