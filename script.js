@@ -1,7 +1,7 @@
 
 /* =====================================
-   WORD BUILDER - PHASE 06
-   LETTER GENERATION
+   WORD BUILDER - PHASE 07
+   LETTER FALLING ANIMATION
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -10,11 +10,9 @@ const ctx = canvas.getContext("2d");
 const GAME_WIDTH = 800;
 const GAME_HEIGHT = 450;
 
-// GAME SETTINGS
 let gameRunning = false;
 let gameStatus = "READY";
 
-// GROUND
 const ground = {
     x: 0,
     y: 390,
@@ -22,14 +20,12 @@ const ground = {
     height: 60
 };
 
-// PLATFORMS
 const platforms = [
     { x: 100, y: 300, width: 150, height: 15 },
     { x: 330, y: 250, width: 150, height: 15 },
     { x: 560, y: 300, width: 150, height: 15 }
 ];
 
-// PLAYER
 const player = {
     x: 370,
     y: 330,
@@ -39,7 +35,6 @@ const player = {
     color: "#4cc9f0"
 };
 
-// KEYBOARD CONTROLS
 const keys = {
     ArrowLeft: false,
     ArrowRight: false,
@@ -53,34 +48,52 @@ let letters = [];
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const maxLetters = 10;
 
-// RANDOM LETTER GENERATION
+// GENERATE RANDOM LETTER
 function generateLetter() {
 
     const randomLetter =
         alphabet[Math.floor(Math.random() * alphabet.length)];
 
-    const randomX = Math.floor(Math.random() * 740) + 20;
-    const randomY = Math.floor(Math.random() * 280) + 30;
-
-    const letter = {
-        x: randomX,
-        y: randomY,
+    return {
+        x: Math.floor(Math.random() * 740) + 30,
+        y: -Math.floor(Math.random() * 400) - 30,
         value: randomLetter,
         size: 35,
+        speed: 1 + Math.random() * 1.5,
         color: "#ffd166"
     };
-
-    letters.push(letter);
 }
 
-// GENERATE INITIAL LETTERS
+// CREATE LETTERS
 function createLetters() {
 
     letters = [];
 
     for (let i = 0; i < maxLetters; i++) {
-        generateLetter();
+        letters.push(generateLetter());
     }
+}
+
+// UPDATE LETTER FALLING
+function updateLetters() {
+
+    letters.forEach(letter => {
+
+        // Move letter downwards
+        letter.y += letter.speed;
+
+        // When letter reaches bottom, restart from top
+        if (letter.y > GAME_HEIGHT + 25) {
+
+            letter.y = -30;
+            letter.x = Math.floor(Math.random() * 740) + 30;
+
+            letter.value =
+                alphabet[Math.floor(Math.random() * alphabet.length)];
+
+            letter.speed = 1 + Math.random() * 1.5;
+        }
+    });
 }
 
 // DRAW LETTERS
@@ -108,15 +121,11 @@ function drawLetters() {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
-        ctx.fillText(
-            letter.value,
-            letter.x,
-            letter.y
-        );
+        ctx.fillText(letter.value, letter.x, letter.y);
     });
 }
 
-// DRAW BACKGROUND
+// BACKGROUND
 function drawBackground() {
 
     ctx.fillStyle = "#101d32";
@@ -132,7 +141,7 @@ function drawBackground() {
     }
 }
 
-// DRAW GROUND
+// GROUND
 function drawGround() {
 
     ctx.fillStyle = "#243b55";
@@ -147,7 +156,7 @@ function drawGround() {
     ctx.fillRect(0, ground.y, GAME_WIDTH, 5);
 }
 
-// DRAW PLATFORMS
+// PLATFORMS
 function drawPlatforms() {
 
     platforms.forEach(platform => {
@@ -163,7 +172,7 @@ function drawPlatforms() {
     });
 }
 
-// DRAW PLAYER
+// PLAYER
 function drawPlayer() {
 
     // Shadow
@@ -224,26 +233,14 @@ function drawPlayer() {
     ctx.stroke();
 }
 
-// UPDATE PLAYER MOVEMENT
+// PLAYER MOVEMENT
 function updatePlayer() {
 
-    if (keys.ArrowLeft) {
-        player.x -= player.speed;
-    }
+    if (keys.ArrowLeft) player.x -= player.speed;
+    if (keys.ArrowRight) player.x += player.speed;
+    if (keys.ArrowUp) player.y -= player.speed;
+    if (keys.ArrowDown) player.y += player.speed;
 
-    if (keys.ArrowRight) {
-        player.x += player.speed;
-    }
-
-    if (keys.ArrowUp) {
-        player.y -= player.speed;
-    }
-
-    if (keys.ArrowDown) {
-        player.y += player.speed;
-    }
-
-    // Canvas boundaries
     player.x = Math.max(
         0,
         Math.min(GAME_WIDTH - player.width, player.x)
@@ -271,6 +268,8 @@ function gameLoop() {
     if (!gameRunning) return;
 
     updatePlayer();
+    updateLetters();
+
     drawGame();
 
     requestAnimationFrame(gameLoop);
