@@ -7,65 +7,123 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #15172b;
+    background: #11152b;
     color: white;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    padding: 25px 15px;
 }
 
 .game-container {
-    width: 90%;
-    max-width: 900px;
-    text-align: center;
+    max-width: 1100px;
+    margin: auto;
+    background: #202747;
     padding: 25px;
-    background: #242747;
     border-radius: 20px;
+    border: 1px solid #39446d;
 }
 
-h1 {
-    font-size: 38px;
-    color: #ffd166;
-    margin-bottom: 10px;
-}
-
-.subtitle {
-    color: #cccccc;
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 25px;
 }
 
-.game-info {
+.game-header h1 {
+    color: #ffd166;
+    font-size: 36px;
+    letter-spacing: 2px;
+}
+
+.game-header p {
+    color: #b9c2dd;
+    margin-top: 8px;
+}
+
+.game-badge {
+    background: #ffd166;
+    color: #171b32;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-box {
+    background: #30395f;
+    border: 1px solid #46527c;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+.stat-box span {
+    display: block;
+    color: #bdc8e6;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.stat-box strong {
+    font-size: 25px;
+    color: #ffd166;
+}
+
+.game-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.play-area {
+    background: #171e39;
+    padding: 18px;
+    border-radius: 15px;
+}
+
+.section-heading {
     display: flex;
-    justify-content: space-around;
-    margin-bottom: 20px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.section-heading h2 {
     font-size: 20px;
 }
 
-.game-info div {
-    background: #34395f;
-    padding: 12px 20px;
-    border-radius: 10px;
+.status {
+    background: #244f43;
+    color: #8ff0bf;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
 }
 
 canvas {
-    width: 100%;
-    max-width: 800px;
-    background: #10182d;
-    border: 3px solid #ffd166;
-    border-radius: 12px;
     display: block;
-    margin: auto;
+    width: 100%;
+    background: #10182d;
+    border: 2px solid #53628e;
+    border-radius: 10px;
 }
 
 #startBtn {
-    margin-top: 20px;
-    padding: 14px 35px;
+    width: 100%;
+    padding: 15px;
+    margin-top: 18px;
     background: #ffd166;
-    color: #15172b;
+    color: #171b32;
     border: none;
     border-radius: 10px;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: bold;
     cursor: pointer;
 }
@@ -74,22 +132,91 @@ canvas {
     background: #ffb703;
 }
 
-.instructions {
-    margin-top: 18px;
-    color: #cccccc;
+.side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
 }
 
-@media (max-width: 600px) {
-    h1 {
-        font-size: 28px;
+.panel-box {
+    background: #30395f;
+    border: 1px solid #46527c;
+    padding: 18px;
+    border-radius: 12px;
+}
+
+.panel-box h3 {
+    color: #ffd166;
+    margin-bottom: 15px;
+    font-size: 17px;
+}
+
+.target-word {
+    text-align: center;
+    font-size: 27px;
+    letter-spacing: 8px;
+    font-weight: bold;
+    color: white;
+    padding: 12px;
+    background: #171e39;
+    border-radius: 8px;
+}
+
+.letters {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.letters span {
+    background: #171e39;
+    border: 1px solid #ffd166;
+    width: 35px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.instructions p {
+    color: #d2d8eb;
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #9da9ca;
+    font-size: 13px;
+}
+
+@media (max-width: 750px) {
+    .game-layout {
+        grid-template-columns: 1fr;
     }
 
-    .game-info {
-        font-size: 14px;
-        gap: 8px;
+    .game-header h1 {
+        font-size: 25px;
+    }
+}
+
+@media (max-width: 450px) {
+    .game-container {
+        padding: 14px;
     }
 
-    .game-info div {
-        padding: 10px;
+    .stats {
+        gap: 7px;
+    }
+
+    .stat-box {
+        padding: 10px 5px;
+    }
+
+    .stat-box strong {
+        font-size: 20px;
     }
 }

@@ -4,35 +4,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Word Builder Game</title>
+    <title>Word Builder - G0377</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="game-container">
+    <main class="game-container">
 
-        <h1>WORD BUILDER</h1>
+        <header class="game-header">
+            <div>
+                <h1>WORD BUILDER</h1>
+                <p>Collect Letters. Create Words!</p>
+            </div>
+            <div class="game-badge">G0377</div>
+        </header>
 
-        <p class="subtitle">
-            Collect Letters and Build Words!
-        </p>
+        <section class="stats">
+            <div class="stat-box">
+                <span>🏆 SCORE</span>
+                <strong id="score">0</strong>
+            </div>
 
-        <div class="game-info">
-            <div>Score: <span id="score">0</span></div>
-            <div>Level: <span id="level">1</span></div>
-            <div>Time: <span id="timer">60</span></div>
-        </div>
+            <div class="stat-box">
+                <span>🎯 LEVEL</span>
+                <strong id="level">1</strong>
+            </div>
 
-        <canvas id="gameCanvas" width="800" height="450">
-        </canvas>
+            <div class="stat-box">
+                <span>⏱ TIME</span>
+                <strong id="timer">60</strong>
+            </div>
+        </section>
 
-        <button id="startBtn">START GAME</button>
+        <section class="game-layout">
 
-        <p class="instructions">
-            Use Arrow Keys to Move and Collect Letters.
-        </p>
+            <div class="play-area">
+                <div class="section-heading">
+                    <h2>🎮 Game Arena</h2>
+                    <span class="status" id="gameStatus">READY</span>
+                </div>
 
-    </div>
+                <canvas id="gameCanvas" width="800" height="450"></canvas>
+
+                <button id="startBtn">▶ START GAME</button>
+            </div>
+
+            <aside class="side-panel">
+
+                <div class="panel-box">
+                    <h3>🎯 Target Word</h3>
+                    <div class="target-word">APPLE</div>
+                </div>
+
+                <div class="panel-box">
+                    <h3>🔤 Collected Letters</h3>
+                    <div class="letters" id="letters">
+                        <span>_</span>
+                        <span>_</span>
+                        <span>_</span>
+                        <span>_</span>
+                        <span>_</span>
+                    </div>
+                </div>
+
+                <div class="panel-box instructions">
+                    <h3>📖 Instructions</h3>
+                    <p>1. Move your player.</p>
+                    <p>2. Collect falling letters.</p>
+                    <p>3. Arrange the letters.</p>
+                    <p>4. Build the target word.</p>
+                </div>
+
+            </aside>
+
+        </section>
+
+        <footer>
+            <p>WORD BUILDER G0377 | Educational 2D Game</p>
+        </footer>
+
+    </main>
 
     <script src="script.js"></script>
 </body>
