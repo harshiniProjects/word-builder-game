@@ -1,7 +1,7 @@
 
 /* =====================================
-   WORD BUILDER - PHASE 11
-   WORD FORMATION SYSTEM
+   WORD BUILDER - PHASE 12
+   CORRECT WORD VALIDATION
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -46,6 +46,9 @@ let letters = [];
 let collectedLetters = [];
 let formedWord = "";
 
+let validationMessage = "Collect letters and form APPLE";
+let validationColor = "#ffffff";
+
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const maxLetters = 10;
 const maxCollectedLetters = 12;
@@ -71,6 +74,9 @@ function createLetters() {
     letters = [];
     collectedLetters = [];
     formedWord = "";
+
+    validationMessage = "Collect letters and form APPLE";
+    validationColor = "#ffffff";
 
     for (let i = 0; i < maxLetters; i++) {
         letters.push(generateLetter());
@@ -131,12 +137,33 @@ function checkCollisions() {
     }
 }
 
+// WORD VALIDATION
+function validateWord() {
+
+    formedWord = collectedLetters.join("");
+
+    if (formedWord === targetWord) {
+
+        validationMessage = "CORRECT WORD! WELL DONE!";
+        validationColor = "#06d6a0";
+
+        console.log("Correct Word!");
+
+    } else {
+
+        validationMessage = "WRONG WORD! TRY AGAIN";
+        validationColor = "#ff6b6b";
+
+        console.log("Wrong Word!");
+    }
+}
+
 // FORM WORD
 function formWord() {
 
     formedWord = collectedLetters.join("");
 
-    console.log("Formed Word:", formedWord);
+    validateWord();
 }
 
 // REMOVE LAST LETTER
@@ -147,6 +174,9 @@ function removeLastLetter() {
         collectedLetters.pop();
 
         formedWord = collectedLetters.join("");
+
+        validationMessage = "Letter removed. Try again!";
+        validationColor = "#ffd166";
     }
 }
 
@@ -291,10 +321,21 @@ function drawFormedWord() {
     ctx.font = "12px Arial";
 
     ctx.fillText(
-        "Press ENTER to form | BACKSPACE to remove",
+        "ENTER = Check Word | BACKSPACE = Remove",
         15,
         190
     );
+}
+
+// DRAW VALIDATION MESSAGE
+function drawValidationMessage() {
+
+    ctx.fillStyle = validationColor;
+    ctx.font = "bold 16px Arial";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.fillText(validationMessage, 15, 220);
 }
 
 // BACKGROUND
@@ -413,6 +454,7 @@ function drawGame() {
     drawTargetWord();
     drawCollectedLetters();
     drawFormedWord();
+    drawValidationMessage();
     drawGround();
     drawPlatforms();
     drawLetters();
