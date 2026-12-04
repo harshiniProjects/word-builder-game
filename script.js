@@ -1,7 +1,7 @@
 
 /* =========================================
    WORD BUILDER - G0377
-   PHASE 04 - PLAYER CHARACTER CREATION
+   PHASE 05 - PLAYER MOVEMENT CONTROLS
 ========================================= */
 
 const canvas = document.getElementById("gameCanvas");
@@ -41,7 +41,7 @@ const stars = [
     { x: 750, y: 150, size: 2 }
 ];
 
-// PLAYER CHARACTER
+// PLAYER
 const player = {
     x: 370,
     y: 330,
@@ -51,10 +51,39 @@ const player = {
     color: "#4cc9f0"
 };
 
+// KEYBOARD CONTROLS
+const keys = {
+    ArrowLeft: false,
+    ArrowRight: false,
+    ArrowUp: false,
+    ArrowDown: false
+};
+
+// KEY DOWN
+document.addEventListener("keydown", function(event) {
+
+    if (event.key in keys) {
+        event.preventDefault();
+        keys[event.key] = true;
+    }
+
+});
+
+// KEY UP
+document.addEventListener("keyup", function(event) {
+
+    if (event.key in keys) {
+        keys[event.key] = false;
+    }
+
+});
+
 // BACKGROUND
 function drawBackground() {
 
-    const gradient = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
+    const gradient = ctx.createLinearGradient(
+        0, 0, 0, GAME_HEIGHT
+    );
 
     gradient.addColorStop(0, "#10182d");
     gradient.addColorStop(1, "#26385c");
@@ -66,10 +95,12 @@ function drawBackground() {
 
         ctx.beginPath();
         ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+
         ctx.fillStyle = "white";
         ctx.fill();
 
     });
+
 }
 
 // GROUND
@@ -86,6 +117,7 @@ function drawGround() {
     for (let x = 20; x < GAME_WIDTH; x += 50) {
         ctx.fillRect(x, ground.y + 22, 20, 5);
     }
+
 }
 
 // PLATFORMS
@@ -120,42 +152,31 @@ function drawPlatforms() {
             platform.width,
             platform.height
         );
+
     });
+
 }
 
-// PLAYER CHARACTER DESIGN
+// PLAYER DESIGN
 function drawPlayer() {
 
     // Shadow
     ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath();
+
     ctx.ellipse(
         player.x + player.width / 2,
         player.y + player.height + 3,
-        25,
-        6,
-        0,
-        0,
-        Math.PI * 2
+        25, 6, 0, 0, Math.PI * 2
     );
+
     ctx.fill();
 
     // Legs
     ctx.fillStyle = "#273c75";
 
-    ctx.fillRect(
-        player.x + 8,
-        player.y + 42,
-        10,
-        17
-    );
-
-    ctx.fillRect(
-        player.x + 27,
-        player.y + 42,
-        10,
-        17
-    );
+    ctx.fillRect(player.x + 8, player.y + 42, 10, 17);
+    ctx.fillRect(player.x + 27, player.y + 42, 10, 17);
 
     // Shoes
     ctx.fillStyle = "#ffd166";
@@ -166,12 +187,7 @@ function drawPlayer() {
     // Body
     ctx.fillStyle = player.color;
 
-    ctx.fillRect(
-        player.x + 5,
-        player.y + 19,
-        35,
-        27
-    );
+    ctx.fillRect(player.x + 5, player.y + 19, 35, 27);
 
     // Arms
     ctx.fillStyle = "#f4b183";
@@ -213,8 +229,10 @@ function drawPlayer() {
     ctx.fillStyle = "#222222";
 
     ctx.beginPath();
+
     ctx.arc(player.x + 17, player.y + 12, 2, 0, Math.PI * 2);
     ctx.arc(player.x + 27, player.y + 12, 2, 0, Math.PI * 2);
+
     ctx.fill();
 
     // Smile
@@ -222,6 +240,7 @@ function drawPlayer() {
     ctx.lineWidth = 1.5;
 
     ctx.beginPath();
+
     ctx.arc(
         player.x + 22,
         player.y + 15,
@@ -229,7 +248,50 @@ function drawPlayer() {
         0.2,
         Math.PI - 0.2
     );
+
     ctx.stroke();
+
+}
+
+// UPDATE PLAYER MOVEMENT
+function updatePlayer() {
+
+    if (keys.ArrowLeft) {
+        player.x -= player.speed;
+    }
+
+    if (keys.ArrowRight) {
+        player.x += player.speed;
+    }
+
+    if (keys.ArrowUp) {
+        player.y -= player.speed;
+    }
+
+    if (keys.ArrowDown) {
+        player.y += player.speed;
+    }
+
+    // LEFT BOUNDARY
+    if (player.x < 0) {
+        player.x = 0;
+    }
+
+    // RIGHT BOUNDARY
+    if (player.x + player.width > GAME_WIDTH) {
+        player.x = GAME_WIDTH - player.width;
+    }
+
+    // TOP BOUNDARY
+    if (player.y < 0) {
+        player.y = 0;
+    }
+
+    // BOTTOM BOUNDARY
+    if (player.y + player.height > GAME_HEIGHT) {
+        player.y = GAME_HEIGHT - player.height;
+    }
+
 }
 
 // GAME TITLE
@@ -254,10 +316,15 @@ function drawTitle() {
         GAME_WIDTH / 2,
         150
     );
+
 }
 
-// MAIN DRAW FUNCTION
-function drawGame() {
+// MAIN GAME LOOP
+function gameLoop() {
+
+    if (!gameRunning) return;
+
+    updatePlayer();
 
     ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
@@ -266,6 +333,9 @@ function drawGame() {
     drawPlatforms();
     drawTitle();
     drawPlayer();
+
+    requestAnimationFrame(gameLoop);
+
 }
 
 // START BUTTON
@@ -274,15 +344,28 @@ const gameStatus = document.getElementById("gameStatus");
 
 startBtn.addEventListener("click", function() {
 
+    if (gameRunning) return;
+
     gameRunning = true;
-    gameStatus.textContent = "STARTED";
 
-    drawGame();
+    gameStatus.textContent = "PLAYING";
+    startBtn.textContent = "GAME RUNNING";
 
-    console.log("Player Character Created!");
+    gameLoop();
+
 });
 
-// INITIAL GAME SCREEN
-drawGame();
+// INITIAL SCREEN
+function initializeGame() {
 
-console.log("Phase 04 Completed");
+    drawBackground();
+    drawGround();
+    drawPlatforms();
+    drawTitle();
+    drawPlayer();
+
+}
+
+initializeGame();
+
+console.log("Phase 05 - Player Movement Ready!");
