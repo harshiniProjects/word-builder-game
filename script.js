@@ -1,7 +1,7 @@
 
 /* =====================================
-   WORD BUILDER - PHASE 08
-   LETTER COLLECTION SYSTEM
+   WORD BUILDER - PHASE 10
+   COLLECTED LETTERS DISPLAY
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -24,8 +24,10 @@ const platforms = [
 ];
 
 const player = {
-    x: 370, y: 330,
-    width: 45, height: 60,
+    x: 370,
+    y: 330,
+    width: 45,
+    height: 60,
     speed: 5,
     color: "#4cc9f0"
 };
@@ -43,6 +45,7 @@ let collectedLetters = [];
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const maxLetters = 10;
+const maxCollectedLetters = 12;
 
 // GENERATE LETTER
 function generateLetter() {
@@ -54,7 +57,6 @@ function generateLetter() {
         x: Math.floor(Math.random() * 740) + 30,
         y: -Math.floor(Math.random() * 400) - 30,
         value: randomLetter,
-        size: 35,
         speed: 1 + Math.random() * 1.5,
         color: "#ffd166"
     };
@@ -71,6 +73,64 @@ function createLetters() {
     }
 }
 
+// RECTANGLE COLLISION
+function isColliding(rect1, rect2) {
+
+    return (
+        rect1.x < rect2.x + rect2.width &&
+        rect1.x + rect1.width > rect2.x &&
+        rect1.y < rect2.y + rect2.height &&
+        rect1.y + rect1.height > rect2.y
+    );
+}
+
+// PLAYER BOX
+function getPlayerBox() {
+
+    return {
+        x: player.x,
+        y: player.y,
+        width: player.width,
+        height: player.height
+    };
+}
+
+// LETTER BOX
+function getLetterBox(letter) {
+
+    return {
+        x: letter.x - 18,
+        y: letter.y - 22,
+        width: 36,
+        height: 42
+    };
+}
+
+// CHECK COLLISIONS
+function checkCollisions() {
+
+    const playerBox = getPlayerBox();
+
+    for (let i = letters.length - 1; i >= 0; i--) {
+
+        const letter = letters[i];
+
+        if (isColliding(playerBox, getLetterBox(letter))) {
+
+            // Store letter only if collection space is available
+            if (collectedLetters.length < maxCollectedLetters) {
+                collectedLetters.push(letter.value);
+            }
+
+            // Remove collected letter
+            letters.splice(i, 1);
+
+            // Generate replacement
+            letters.push(generateLetter());
+        }
+    }
+}
+
 // UPDATE LETTERS
 function updateLetters() {
 
@@ -79,6 +139,7 @@ function updateLetters() {
         letter.y += letter.speed;
 
         if (letter.y > GAME_HEIGHT + 25) {
+
             letter.y = -30;
             letter.x = Math.floor(Math.random() * 740) + 30;
 
@@ -90,44 +151,7 @@ function updateLetters() {
     });
 }
 
-// COLLISION DETECTION
-function checkLetterCollection() {
-
-    for (let i = letters.length - 1; i >= 0; i--) {
-
-        const letter = letters[i];
-
-        const letterLeft = letter.x - 18;
-        const letterRight = letter.x + 18;
-        const letterTop = letter.y - 22;
-        const letterBottom = letter.y + 20;
-
-        const playerLeft = player.x;
-        const playerRight = player.x + player.width;
-        const playerTop = player.y;
-        const playerBottom = player.y + player.height;
-
-        const isColliding =
-            playerRight > letterLeft &&
-            playerLeft < letterRight &&
-            playerBottom > letterTop &&
-            playerTop < letterBottom;
-
-        if (isColliding) {
-
-            // Store collected letter
-            collectedLetters.push(letter.value);
-
-            // Remove collected letter
-            letters.splice(i, 1);
-
-            // Generate a replacement letter
-            letters.push(generateLetter());
-        }
-    }
-}
-
-// DRAW LETTERS
+// DRAW FALLING LETTERS
 function drawLetters() {
 
     letters.forEach(letter => {
@@ -156,17 +180,77 @@ function drawLetters() {
     });
 }
 
-// DRAW COLLECTED LETTER COUNT
-function drawCollectionInfo() {
+// DRAW COLLECTED LETTERS
+function drawCollectedLetters() {
+
+    const boxWidth = 42;
+    const boxHeight = 44;
+    const gap = 8;
+
+    const startX = 15;
+    const startY = 42;
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 18px Arial";
+    ctx.font = "bold 15px Arial";
     ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.fillText("COLLECTED LETTERS", startX, 27);
+
+    for (let i = 0; i < maxCollectedLetters; i++) {
+
+        const x = startX + i * (boxWidth + gap);
+        const y = startY;
+
+        // Letter box
+        ctx.fillStyle = "#243b55";
+        ctx.beginPath();
+        ctx.roundRect(x, y, boxWidth, boxHeight, 7);
+        ctx.fill();
+
+        ctx.strokeStyle = "#4361ee";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Display collected letter
+        if (collectedLetters[i]) {
+
+            ctx.fillStyle = "#ffd166";
+            ctx.font = "bold 23px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.fillText(
+                collectedLetters[i],
+                x + boxWidth / 2,
+                y + boxHeight / 2
+            );
+
+        } else {
+
+            ctx.fillStyle = "#718096";
+            ctx.font = "bold 18px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.fillText(
+                "_",
+                x + boxWidth / 2,
+                y + boxHeight / 2
+            );
+        }
+    }
+
+    // Collection count
+    ctx.fillStyle = "#06d6a0";
+    ctx.font = "bold 14px Arial";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
 
     ctx.fillText(
-        "Collected: " + collectedLetters.length,
-        15,
-        30
+        "Total: " + collectedLetters.length + "/" + maxCollectedLetters,
+        startX,
+        110
     );
 }
 
@@ -291,11 +375,11 @@ function updatePlayer() {
 function drawGame() {
 
     drawBackground();
+    drawCollectedLetters();
     drawGround();
     drawPlatforms();
     drawLetters();
     drawPlayer();
-    drawCollectionInfo();
 }
 
 // GAME LOOP
@@ -305,9 +389,7 @@ function gameLoop() {
 
     updatePlayer();
     updateLetters();
-
-    // Check if player touches any letter
-    checkLetterCollection();
+    checkCollisions();
 
     drawGame();
 
