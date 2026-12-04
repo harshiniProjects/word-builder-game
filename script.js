@@ -1,7 +1,7 @@
 
 /* =====================================
-   WORD BUILDER - PHASE 14
-   TIMER SYSTEM
+   WORD BUILDER - PHASE 15
+   LEVEL 1 WIN / LOSE SYSTEM
 ===================================== */
 
 const canvas = document.getElementById("gameCanvas");
@@ -14,6 +14,7 @@ const GAME_HEIGHT = 450;
 let score = 0;
 let gameRunning = false;
 let gameOver = false;
+let levelCompleted = false;
 
 let timeLeft = 60;
 let timerInterval = null;
@@ -27,7 +28,6 @@ let validationMessage = "Collect letters and form APPLE";
 let validationColor = "#ffffff";
 
 const maxCollectedLetters = 12;
-
 let wordAlreadyScored = false;
 
 // PLAYER
@@ -157,6 +157,7 @@ function drawPlatforms() {
 
 // DRAW PLAYER
 function drawPlayer() {
+    // Shadow
     ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath();
     ctx.ellipse(
@@ -360,9 +361,32 @@ function checkCollisions() {
     }
 }
 
+// WIN LEVEL 1
+function completeLevel() {
+    if (levelCompleted || gameOver) return;
+
+    levelCompleted = true;
+    gameRunning = false;
+
+    clearInterval(timerInterval);
+
+    validationMessage = "LEVEL 1 COMPLETED!";
+    validationColor = "#4ade80";
+
+    // Stop all movement
+    Object.keys(keys).forEach(key => {
+        keys[key] = false;
+    });
+
+    drawGame();
+}
+
 // FORM WORD
 function formWord() {
+    if (!gameRunning) return;
+
     formedWord = collectedLetters.join("");
+
     validateWord();
 }
 
@@ -376,6 +400,9 @@ function validateWord() {
             score += 50;
             wordAlreadyScored = true;
         }
+
+        completeLevel();
+
     } else {
         validationMessage = "WRONG WORD! TRY AGAIN";
         validationColor = "#f87171";
@@ -384,6 +411,8 @@ function validateWord() {
 
 // REMOVE LAST LETTER
 function removeLastLetter() {
+    if (!gameRunning) return;
+
     if (collectedLetters.length > 0) {
         collectedLetters.pop();
 
@@ -413,11 +442,9 @@ function drawTimer() {
     ctx.textAlign = "center";
     ctx.font = "bold 20px Arial";
 
-    if (timeLeft <= 10) {
-        ctx.fillStyle = "#f87171";
-    } else {
-        ctx.fillStyle = "#ffffff";
-    }
+    ctx.fillStyle = timeLeft <= 10
+        ? "#f87171"
+        : "#ffffff";
 
     ctx.fillText(
         "TIME: " + timeLeft + "s",
@@ -426,7 +453,7 @@ function drawTimer() {
     );
 }
 
-// COUNTDOWN TIMER
+// START TIMER
 function startTimer() {
     clearInterval(timerInterval);
 
@@ -444,6 +471,10 @@ function startTimer() {
 
             validationMessage = "TIME UP! GAME OVER";
             validationColor = "#f87171";
+
+            Object.keys(keys).forEach(key => {
+                keys[key] = false;
+            });
         }
 
         drawGame();
@@ -536,36 +567,70 @@ function drawCanvasTitle() {
     );
 }
 
-// GAME OVER MESSAGE
-function drawGameOver() {
-    if (!gameOver) return;
+// WIN / LOSE SCREEN
+function drawEndScreen() {
+    if (!gameOver && !levelCompleted) return;
 
-    ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.82)";
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
     ctx.textAlign = "center";
 
-    ctx.fillStyle = "#f87171";
-    ctx.font = "bold 42px Arial";
-    ctx.fillText(
-        "TIME UP!",
-        GAME_WIDTH / 2,
-        200
-    );
+    if (levelCompleted) {
+        ctx.fillStyle = "#4ade80";
+        ctx.font = "bold 40px Arial";
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 24px Arial";
+        ctx.fillText(
+            "LEVEL 1 COMPLETED!",
+            GAME_WIDTH / 2,
+            185
+        );
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 24px Arial";
+
+        ctx.fillText(
+            "CONGRATULATIONS!",
+            GAME_WIDTH / 2,
+            230
+        );
+
+    } else {
+        ctx.fillStyle = "#f87171";
+        ctx.font = "bold 45px Arial";
+
+        ctx.fillText(
+            "GAME OVER!",
+            GAME_WIDTH / 2,
+            190
+        );
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "22px Arial";
+
+        ctx.fillText(
+            "TIME IS UP!",
+            GAME_WIDTH / 2,
+            230
+        );
+    }
+
+    ctx.fillStyle = "#facc15";
+    ctx.font = "bold 25px Arial";
+
     ctx.fillText(
         "FINAL SCORE: " + score,
         GAME_WIDTH / 2,
-        245
+        280
     );
 
-    ctx.font = "18px Arial";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "17px Arial";
+
     ctx.fillText(
-        "Game Over",
+        "Level 1 - Word Builder",
         GAME_WIDTH / 2,
-        285
+        320
     );
 }
 
@@ -586,7 +651,7 @@ function drawGame() {
     drawLetters();
     drawPlayer();
 
-    drawGameOver();
+    drawEndScreen();
 }
 
 // GAME LOOP
@@ -599,7 +664,9 @@ function gameLoop() {
 
     drawGame();
 
-    requestAnimationFrame(gameLoop);
+    if (gameRunning) {
+        requestAnimationFrame(gameLoop);
+    }
 }
 
 // KEYBOARD EVENTS
@@ -634,7 +701,7 @@ const startBtn = document.getElementById("startBtn");
 
 if (startBtn) {
     startBtn.addEventListener("click", function() {
-        if (!gameRunning && !gameOver) {
+        if (!gameRunning && !gameOver && !levelCompleted) {
             gameRunning = true;
 
             startTimer();
